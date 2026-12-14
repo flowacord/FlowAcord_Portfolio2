@@ -577,16 +577,73 @@ input {
   box-shadow: 0 24px 60px rgba(113, 102, 243, 0.16);
 }
 
-.product-features-grid {
+/* Four short selling points, one per line */
+.product-points {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px 22px;
+  gap: 12px;
 }
 
-.product-card-actions {
+.product-points li {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-gray-100);
+}
+
+.product-point-mark {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(113, 102, 243, 0.18);
+  color: var(--brand-light);
+}
+
+/* Always the last thing in the card, so both cards end on the same line */
+.product-card-footer {
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.product-card-store {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 18px 0;
+  border-top: 1px solid rgba(159, 142, 244, 0.12);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-gray-400);
+}
+
+.product-card-store > span {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+/* Two equal buttons side by side; they stack when the card is too narrow for both */
+.product-card-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.product-card-actions a {
+  min-height: 48px;
+  padding: 12px 20px;
+  border-radius: 9999px;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .product-preview {
@@ -718,6 +775,18 @@ input {
   .product-tagline {
     min-height: 2.6em;
   }
+
+  /* Side by side, both previews take the same height so the lists below start level */
+  .product-preview {
+    min-height: 168px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .product-preview--hrms {
+    flex-direction: row;
+  }
 }
 
 /* Two narrow cards side by side: drop the node sub-labels so the link line has room */
@@ -728,15 +797,6 @@ input {
 }
 
 @media (max-width: 520px) {
-  .product-features-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .product-card-actions a {
-    width: 100%;
-    justify-content: center;
-  }
-
   .product-preview {
     padding: 14px;
   }
