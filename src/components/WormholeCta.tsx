@@ -1,16 +1,19 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { FadeInWhenVisible, ScaleUpWhenVisible } from "./MotionWrappers";
+import ThemedSelect from "./ThemedSelect";
+import Toast from "./Toast";
 import {
   CONTACT_PHONE_DISPLAY,
   CONTACT_PHONE_TEL,
-  SOFTWARE_OPTIONS,
+  PRODUCT_OPTIONS,
+  emailLooksValid,
   phoneLooksValid,
   sendDemoRequest,
   type DemoRequest,
   type SendResult,
-  type SoftwareValue,
+  type ProductValue,
 } from "@/lib/demoRequest";
 
 const labelStyle: React.CSSProperties = {
@@ -51,10 +54,12 @@ const linkStyle: React.CSSProperties = {
   textUnderlineOffset: "3px",
 };
 
-type CheckedField = "name" | "phone";
+type CheckedField = "name" | "email" | "phone" | "product";
 
 const FIELD_MESSAGES: Record<CheckedField, string> = {
   name: "Enter your name.",
+  email: "Enter an email address like name@company.com, or leave this empty.",
+  product: "Choose the product you'd like a demo of.",
   phone: "Enter a 10-digit mobile number, or include the country code, like +91 98765 43210.",
 };
 
@@ -64,24 +69,36 @@ const PROBLEM_MESSAGES: Record<Exclude<SendResult, { ok: true }>["reason"], stri
   failed: "Your request didn't go through. Please try again.",
 };
 
-type Status = "idle" | "sending" | "sent";
+type Status = "idle" | "sending";
+
+const EMPTY_FORM: DemoRequest = {
+  name: "",
+  company: "",
+  email: "",
+  phone: "",
+  product: "",
+};
 
 export default function WormholeCta() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const uid = useId();
-  const [formData, setFormData] = useState<DemoRequest>({
-    name: "",
-    company: "",
-    phone: "",
-    software: "tally",
-  });
+  const [formData, setFormData] = useState<DemoRequest>(EMPTY_FORM);
   const [status, setStatus] = useState<Status>("idle");
   const [problem, setProblem] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<CheckedField | null>(null);
-  const [sentPhone, setSentPhone] = useState("");
+  // The number we'll call, shown in the confirmation toast; null while the toast is closed
+  const [toastPhone, setToastPhone] = useState<string | null>(null);
+  const closeToast = useCallback(() => setToastPhone(null), []);
 
   const honeypotRef = useRef<HTMLInputElement>(null);
+
+  // Clears the form, so it can't be sent twice by accident, and confirms with a toast
+  const confirmSent = (phone: string) => {
+    setFormData(EMPTY_FORM);
+    setStatus("idle");
+    setToastPhone(phone);
+  };
 
   const updateField = (field: keyof DemoRequest, value: string) => {
     setFormData((current) => ({ ...current, [field]: value }));
@@ -95,6 +112,7 @@ export default function WormholeCta() {
       ...formData,
       name: formData.name.trim(),
       company: formData.company.trim(),
+      email: formData.email.trim(),
       phone: formData.phone.trim(),
     };
     setProblem(null);
@@ -102,24 +120,31 @@ export default function WormholeCta() {
       setFieldError("name");
       return;
     }
+    if (request.email && !emailLooksValid(request.email)) {
+      setFieldError("email");
+      return;
+    }
     if (!phoneLooksValid(request.phone)) {
       setFieldError("phone");
+      return;
+    }
+    if (!request.product) {
+      setFieldError("product");
       return;
     }
     setFieldError(null);
 
     // Only bots fill in the hidden field: show them the thank-you and send nothing
     if (honeypotRef.current?.value) {
-      setSentPhone(request.phone);
-      setStatus("sent");
+      confirmSent(request.phone);
       return;
     }
 
+    setToastPhone(null);
     setStatus("sending");
     const result = await sendDemoRequest(request);
     if (result.ok) {
-      setSentPhone(request.phone);
-      setStatus("sent");
+      confirmSent(request.phone);
       return;
     }
     setStatus("idle");
@@ -359,198 +384,208 @@ export default function WormholeCta() {
           </FadeInWhenVisible>
 
           <ScaleUpWhenVisible delay={0.15} amount={0.2} initialScale={0.95}>
-            {status === "sent" ? (
+            <form
+              onSubmit={handleSubmit}
+              // Our own checks show every error inline, in the same style
+              noValidate
+              aria-busy={busy}
+              className="enterprise-card"
+              style={{
+                position: "relative",
+                backgroundColor: "rgba(13, 10, 38, 0.95)",
+                border: "1px solid rgba(159, 142, 244, 0.22)",
+                borderRadius: "16px",
+                padding: "clamp(22px, 4vw, 36px) clamp(16px, 4vw, 32px)",
+                maxWidth: "600px",
+                margin: "0 auto",
+                textAlign: "left",
+                boxShadow: "0 25px 60px rgba(0, 0, 0, 0.8)",
+              }}
+            >
+              <div className="form-row-2col">
+                <div style={{ minWidth: 0 }}>
+                  <label htmlFor={`${uid}-name`} style={labelStyle}>
+                    Your name *
+                  </label>
+                  <input
+                    id={`${uid}-name`}
+                    type="text"
+                    required
+                    maxLength={80}
+                    autoComplete="name"
+                    value={formData.name}
+                    onChange={(e) => updateField("name", e.target.value)}
+                    aria-invalid={fieldError === "name"}
+                    aria-describedby={describedBy("name")}
+                    placeholder="e.g. Rajesh Sharma"
+                    className="demo-field"
+                    style={fieldStyle}
+                  />
+                  {fieldErrorText("name")}
+                </div>
+
+                <div style={{ minWidth: 0 }}>
+                  <label htmlFor={`${uid}-company`} style={labelStyle}>
+                    Company name
+                  </label>
+                  <input
+                    id={`${uid}-company`}
+                    type="text"
+                    maxLength={120}
+                    autoComplete="organization"
+                    value={formData.company}
+                    onChange={(e) => updateField("company", e.target.value)}
+                    placeholder="e.g. Apex Industries"
+                    className="demo-field"
+                    style={fieldStyle}
+                  />
+                </div>
+              </div>
+
+              <div className="form-row-2col">
+                <div style={{ minWidth: 0 }}>
+                  <label htmlFor={`${uid}-email`} style={labelStyle}>
+                    Email
+                  </label>
+                  <input
+                    id={`${uid}-email`}
+                    type="email"
+                    maxLength={254}
+                    autoComplete="email"
+                    inputMode="email"
+                    spellCheck={false}
+                    value={formData.email}
+                    onChange={(e) => updateField("email", e.target.value)}
+                    aria-invalid={fieldError === "email"}
+                    aria-describedby={describedBy("email")}
+                    placeholder="e.g. rajesh@apexindustries.com"
+                    className="demo-field"
+                    style={fieldStyle}
+                  />
+                  {fieldErrorText("email")}
+                </div>
+
+                <div style={{ minWidth: 0 }}>
+                  <label htmlFor={`${uid}-phone`} style={labelStyle}>
+                    Phone or WhatsApp *
+                  </label>
+                  <input
+                    id={`${uid}-phone`}
+                    type="tel"
+                    required
+                    maxLength={24}
+                    autoComplete="tel"
+                    inputMode="tel"
+                    value={formData.phone}
+                    onChange={(e) => updateField("phone", e.target.value)}
+                    aria-invalid={fieldError === "phone"}
+                    aria-describedby={describedBy("phone")}
+                    placeholder="+91 98765 43210"
+                    className="demo-field"
+                    style={fieldStyle}
+                  />
+                  {fieldErrorText("phone")}
+                </div>
+              </div>
+
+              <div style={{ marginBottom: "24px" }}>
+                <div style={{ minWidth: 0 }}>
+                  <label htmlFor={`${uid}-product`} style={labelStyle}>
+                    Product *
+                  </label>
+                  <ThemedSelect<ProductValue>
+                    id={`${uid}-product`}
+                    options={PRODUCT_OPTIONS}
+                    value={formData.product}
+                    placeholder="Choose FlowBiz or FlowHRMS"
+                    onChange={(product) => updateField("product", product)}
+                    invalid={fieldError === "product"}
+                    describedBy={describedBy("product")}
+                    style={fieldStyle}
+                  />
+                  {fieldErrorText("product")}
+                </div>
+              </div>
+
+              {/* Hidden from people and screen readers; bots fill it in and are quietly ignored */}
               <div
-                role="status"
+                aria-hidden="true"
                 style={{
-                  display: "inline-block",
-                  maxWidth: "100%",
-                  backgroundColor: "#0D2218",
-                  border: "1px solid var(--accent-green)",
-                  padding: "18px clamp(18px, 4vw, 32px)",
-                  borderRadius: "14px",
-                  color: "var(--accent-green)",
-                  fontFamily: "var(--font-sans)",
+                  position: "absolute",
+                  width: "1px",
+                  height: "1px",
+                  overflow: "hidden",
+                  clipPath: "inset(50%)",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <label htmlFor={`${uid}-ref`}>Leave this field empty</label>
+                <input ref={honeypotRef} id={`${uid}-ref`} name="contact_ref" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+              </div>
+
+              <button
+                type="submit"
+                className="btn-primary"
+                disabled={busy}
+                style={{
+                  width: "100%",
+                  minHeight: "48px",
+                  padding: "14px",
                   fontSize: "15px",
                   fontWeight: 600,
-                  lineHeight: 1.5,
-                  boxShadow: "0 10px 30px rgba(0, 255, 136, 0.2)",
+                  borderRadius: "10px",
+                  opacity: busy ? 0.75 : 1,
+                  cursor: busy ? "wait" : "pointer",
                 }}
               >
-                <p style={{ margin: 0 }}>
-                  Thanks, we&apos;ve got your request. We&apos;ll call you on {sentPhone} soon to set up
-                  your demo.
-                </p>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                aria-busy={busy}
-                className="enterprise-card"
-                style={{
-                  position: "relative",
-                  backgroundColor: "rgba(13, 10, 38, 0.95)",
-                  border: "1px solid rgba(159, 142, 244, 0.22)",
-                  borderRadius: "16px",
-                  padding: "clamp(22px, 4vw, 36px) clamp(16px, 4vw, 32px)",
-                  maxWidth: "600px",
-                  margin: "0 auto",
-                  textAlign: "left",
-                  boxShadow: "0 25px 60px rgba(0, 0, 0, 0.8)",
-                }}
-              >
-                <div className="form-row-2col">
-                  <div style={{ minWidth: 0 }}>
-                    <label htmlFor={`${uid}-name`} style={labelStyle}>
-                      Your name *
-                    </label>
-                    <input
-                      id={`${uid}-name`}
-                      type="text"
-                      required
-                      maxLength={80}
-                      autoComplete="name"
-                      value={formData.name}
-                      onChange={(e) => updateField("name", e.target.value)}
-                      aria-invalid={fieldError === "name"}
-                      aria-describedby={describedBy("name")}
-                      placeholder="e.g. Rajesh Sharma"
-                      style={fieldStyle}
-                    />
-                    {fieldErrorText("name")}
-                  </div>
+                {busy ? "Sending…" : "Book a demo"}
+              </button>
 
-                  <div style={{ minWidth: 0 }}>
-                    <label htmlFor={`${uid}-company`} style={labelStyle}>
-                      Company name
-                    </label>
-                    <input
-                      id={`${uid}-company`}
-                      type="text"
-                      maxLength={120}
-                      autoComplete="organization"
-                      value={formData.company}
-                      onChange={(e) => updateField("company", e.target.value)}
-                      placeholder="e.g. Apex Industries"
-                      style={fieldStyle}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-row-2col" style={{ marginBottom: "24px" }}>
-                  <div style={{ minWidth: 0 }}>
-                    <label htmlFor={`${uid}-phone`} style={labelStyle}>
-                      Phone or WhatsApp *
-                    </label>
-                    <input
-                      id={`${uid}-phone`}
-                      type="tel"
-                      required
-                      maxLength={24}
-                      autoComplete="tel"
-                      inputMode="tel"
-                      value={formData.phone}
-                      onChange={(e) => updateField("phone", e.target.value)}
-                      aria-invalid={fieldError === "phone"}
-                      aria-describedby={describedBy("phone")}
-                      placeholder="+91 98765 43210"
-                      style={fieldStyle}
-                    />
-                    {fieldErrorText("phone")}
-                  </div>
-
-                  <div style={{ minWidth: 0 }}>
-                    <label htmlFor={`${uid}-software`} style={labelStyle}>
-                      Accounting software you use
-                    </label>
-                    <select
-                      id={`${uid}-software`}
-                      value={formData.software}
-                      onChange={(e) => updateField("software", e.target.value as SoftwareValue)}
-                      style={fieldStyle}
-                    >
-                      {SOFTWARE_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Hidden from people and screen readers; bots fill it in and are quietly ignored */}
+              {problem && (
                 <div
-                  aria-hidden="true"
+                  role="alert"
                   style={{
-                    position: "absolute",
-                    width: "1px",
-                    height: "1px",
-                    overflow: "hidden",
-                    clipPath: "inset(50%)",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <label htmlFor={`${uid}-ref`}>Leave this field empty</label>
-                  <input ref={honeypotRef} id={`${uid}-ref`} name="contact_ref" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn-primary"
-                  disabled={busy}
-                  style={{
-                    width: "100%",
-                    minHeight: "48px",
-                    padding: "14px",
-                    fontSize: "15px",
-                    fontWeight: 600,
+                    marginTop: "16px",
+                    padding: "14px 16px",
                     borderRadius: "10px",
-                    opacity: busy ? 0.75 : 1,
-                    cursor: busy ? "wait" : "pointer",
+                    border: "1px solid rgba(255, 120, 140, 0.35)",
+                    backgroundColor: "rgba(60, 12, 28, 0.55)",
+                    color: "#ffd6dd",
+                    fontSize: "14px",
+                    lineHeight: 1.55,
                   }}
                 >
-                  {busy ? "Sending…" : "Book a demo"}
-                </button>
+                  <p style={{ margin: 0, fontWeight: 600 }}>{problem}</p>
+                  <p style={{ margin: "6px 0 0" }}>
+                    You can also call{" "}
+                    <a href={CONTACT_PHONE_TEL} style={linkStyle}>
+                      {CONTACT_PHONE_DISPLAY}
+                    </a>
+                    .
+                  </p>
+                </div>
+              )}
 
-                {problem && (
-                  <div
-                    role="alert"
-                    style={{
-                      marginTop: "16px",
-                      padding: "14px 16px",
-                      borderRadius: "10px",
-                      border: "1px solid rgba(255, 120, 140, 0.35)",
-                      backgroundColor: "rgba(60, 12, 28, 0.55)",
-                      color: "#ffd6dd",
-                      fontSize: "14px",
-                      lineHeight: 1.55,
-                    }}
-                  >
-                    <p style={{ margin: 0, fontWeight: 600 }}>{problem}</p>
-                    <p style={{ margin: "6px 0 0" }}>
-                      You can also call{" "}
-                      <a href={CONTACT_PHONE_TEL} style={linkStyle}>
-                        {CONTACT_PHONE_DISPLAY}
-                      </a>
-                      .
-                    </p>
-                  </div>
-                )}
-
-                <p
-                  style={{
-                    margin: "14px 0 0",
-                    fontSize: "13px",
-                    lineHeight: 1.5,
-                    color: "var(--text-gray-300)",
-                    textAlign: "center",
-                  }}
-                >
-                  We use these details only to contact you about your demo.
-                </p>
-              </form>
-            )}
+              <p
+                style={{
+                  margin: "14px 0 0",
+                  fontSize: "13px",
+                  lineHeight: 1.5,
+                  color: "var(--text-gray-300)",
+                  textAlign: "center",
+                }}
+              >
+                We use these details only to contact you about your demo.
+              </p>
+            </form>
           </ScaleUpWhenVisible>
+
+          <Toast
+            open={toastPhone !== null}
+            title="Thanks, we've got your request"
+            message={`We'll call you on ${toastPhone ?? ""} soon to set up your demo.`}
+            onClose={closeToast}
+          />
         </div>
       </div>
     </section>

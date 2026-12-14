@@ -511,6 +511,17 @@ input {
   }
 }
 
+/* Demo form fields: a visible focus ring in the brand colour. The fields set their border
+   inline, so the colour needs !important to win. */
+.demo-field:focus-visible {
+  border-color: var(--brand-secondary) !important;
+  box-shadow: 0 0 0 3px rgba(113, 102, 243, 0.28);
+}
+
+.demo-field::placeholder {
+  color: var(--text-gray-400);
+}
+
 /* Consultation form 2-column responsive layout */
 .form-row-2col {
   display: grid;

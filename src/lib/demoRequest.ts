@@ -29,20 +29,21 @@ const EMAILJS_READY = Boolean(EMAILJS.publicKey && EMAILJS.serviceId && EMAILJS.
 export const CONTACT_PHONE_DISPLAY = "+91 89088 88880";
 export const CONTACT_PHONE_TEL = "tel:+918908888880";
 
-export const SOFTWARE_OPTIONS = [
-  { value: "tally", label: "TallyPrime / Tally.ERP 9" },
-  { value: "spreadsheets", label: "Excel or Google Sheets" },
-  { value: "custom-erp", label: "Custom or older ERP" },
-  { value: "other", label: "Other accounting software" },
+/** The products a visitor can book a demo of; each hint matches its card at the top of the page. */
+export const PRODUCT_OPTIONS = [
+  { value: "flowbiz", label: "FlowBiz", hint: "Receivables, stock and reports, live from Tally" },
+  { value: "flowhrms", label: "FlowHRMS", hint: "Attendance, leave and approvals on mobile" },
 ] as const;
 
-export type SoftwareValue = (typeof SOFTWARE_OPTIONS)[number]["value"];
+export type ProductValue = (typeof PRODUCT_OPTIONS)[number]["value"];
 
 export type DemoRequest = {
   name: string;
   company: string;
+  email: string;
   phone: string;
-  software: SoftwareValue;
+  /** Empty until the visitor picks one */
+  product: ProductValue | "";
 };
 
 export type SendResult = { ok: true } | { ok: false; reason: "not_set_up" | "too_soon" | "failed" };
@@ -56,6 +57,11 @@ export function phoneLooksValid(raw: string): boolean {
     /^0[6-9]\d{9}$/.test(compact) ||
     /^91[6-9]\d{9}$/.test(compact)
   );
+}
+
+/** A plain check that catches typos like a missing @ or domain; the email itself proves the rest. */
+export function emailLooksValid(raw: string): boolean {
+  return raw.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(raw);
 }
 
 /**
@@ -78,8 +84,10 @@ function oneLine(value: string): string {
 const SEND_TIMEOUT_MS = 20000;
 
 /**
- * Emails the request. The names here (name, company, phone, phone_link, software) are the
- * {{variables}} the EmailJS template uses: see emailjs/demo-booking-template.html.
+ * Emails the request. The names here (name, company, visitor_email, phone, phone_link, product)
+ * are the {{variables}} the EmailJS template uses: see emailjs/demo-booking-template.html. The
+ * visitor's address is "visitor_email", not "email", because EmailJS's starter templates put
+ * {{email}} in the To field, and a booking must never be sent to the visitor's address.
  */
 export async function sendDemoRequest(request: DemoRequest): Promise<SendResult> {
   if (!EMAILJS_READY) {
@@ -87,13 +95,14 @@ export async function sendDemoRequest(request: DemoRequest): Promise<SendResult>
     return { ok: false, reason: "not_set_up" };
   }
 
-  const software = SOFTWARE_OPTIONS.find((o) => o.value === request.software)?.label ?? "Not given";
+  const product = PRODUCT_OPTIONS.find((o) => o.value === request.product)?.label ?? "Not given";
   const templateParams = {
     name: oneLine(request.name),
     company: oneLine(request.company) || "Not given",
+    visitor_email: oneLine(request.email) || "Not given",
     phone: oneLine(request.phone),
     phone_link: phoneForDialling(request.phone),
-    software,
+    product,
   };
 
   // Loaded only when someone sends the form, so it adds nothing to the page itself
