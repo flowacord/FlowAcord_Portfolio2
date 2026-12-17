@@ -1,34 +1,10 @@
-"use client";
-
-import React from "react";
-
-interface LogoProps {
-  size?: number;
-  textColor?: string;
-  acordColor?: string;
-  variant?: "full" | "icon";
-  inverted?: boolean;
-}
-
-export default function FlowacordLogo({
-  size = 28,
-  textColor = "#FFFFFF",
-  acordColor = "#ceb4f5",
-  variant = "full",
-  inverted = false,
-}: LogoProps) {
+/** The wordmark. "Flow" is navy on light grounds and near-white on the navy footer. */
+export default function FlowacordLogo({ size = 28, onDark = false }: { size?: number; onDark?: boolean }) {
   return (
     <img
-      src="/Artboard 1.svg"
+      src={onDark ? "/Artboard 1.svg" : "/flowacord-logo-navy.svg"}
       alt="Flowacord"
-      style={{
-        height: `${size}px`,
-        width: "auto",
-        display: "inline-block",
-        userSelect: "none",
-        filter: inverted ? "invert(1)" : undefined,
-      }}
+      style={{ display: "inline-block", width: "auto", height: `${size}px`, userSelect: "none" }}
     />
   );
 }
-

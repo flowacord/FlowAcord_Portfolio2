@@ -76,7 +76,7 @@ export default function HardwareSection() {
                     fontFamily: "var(--font-mono)",
                     fontSize: "11px",
                     fontWeight: 700,
-                    color: "var(--brand-secondary)",
+                    color: "var(--accent)",
                     marginBottom: "12px",
                   }}
                 >
@@ -86,7 +86,7 @@ export default function HardwareSection() {
                   style={{
                     fontSize: "18px",
                     fontWeight: 700,
-                    color: "var(--text-white)",
+                    color: "var(--ink)",
                     marginBottom: "8px",
                   }}
                 >
@@ -96,7 +96,7 @@ export default function HardwareSection() {
                   style={{
                     fontSize: "13px",
                     lineHeight: "1.6",
-                    color: "var(--text-gray-300)",
+                    color: "var(--ink-2)",
                   }}
                 >
                   {card.desc}
@@ -113,7 +113,7 @@ export default function HardwareSection() {
             gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
             border: "1px solid var(--border-dark)",
             borderRadius: "12px",
-            backgroundColor: "var(--bg-card-subtle)",
+            backgroundColor: "var(--ground-soft)",
             overflow: "hidden",
           }}
         >
@@ -138,7 +138,7 @@ export default function HardwareSection() {
                   fontFamily: "var(--font-mono)",
                   fontSize: "11px",
                   fontWeight: 600,
-                  color: "var(--brand-secondary)",
+                  color: "var(--accent)",
                 }}
               >
                 [ {stat.tag} ]
@@ -147,7 +147,7 @@ export default function HardwareSection() {
                 style={{
                   fontSize: "36px",
                   fontWeight: 800,
-                  color: "var(--text-white)",
+                  color: "var(--ink)",
                   fontFamily: "var(--font-mono)",
                   letterSpacing: "-0.03em",
                 }}
@@ -157,7 +157,7 @@ export default function HardwareSection() {
               <div
                 style={{
                   fontSize: "13px",
-                  color: "var(--text-gray-400)",
+                  color: "var(--ink-3)",
                 }}
               >
                 {stat.label}

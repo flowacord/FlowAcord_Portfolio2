@@ -47,7 +47,7 @@ export default function GooglePlayButton({ product, href }: GooglePlayButtonProp
         />
       </svg>
       <span className="play-store-text">
-        <span className="play-store-kicker">GET IT ON</span>
+        <span className="play-store-kicker">Get it on</span>
         <span className="play-store-name">Google Play</span>
       </span>
     </a>

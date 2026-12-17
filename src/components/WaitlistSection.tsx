@@ -39,10 +39,10 @@ export default function WaitlistSection() {
                 alignItems: "center",
                 gap: "10px",
                 backgroundColor: "#0D1E16",
-                border: "1px solid var(--accent-green)",
+                border: "1px solid var(--state-good)",
                 padding: "16px 28px",
                 borderRadius: "9999px",
-                color: "var(--accent-green)",
+                color: "var(--state-good)",
                 fontFamily: "var(--font-mono)",
                 fontSize: "14px",
               }}
@@ -72,14 +72,14 @@ export default function WaitlistSection() {
                   flex: "1 1 280px",
                   padding: "14px 20px",
                   borderRadius: "9999px",
-                  backgroundColor: "var(--bg-card)",
+                  backgroundColor: "var(--surface)",
                   border: "1px solid var(--border-light)",
                   color: "#FFFFFF",
                   fontSize: "14px",
                   outline: "none",
                   transition: "border-color 0.2s",
                 }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = "var(--brand-secondary)")}
+                onFocus={(e) => (e.currentTarget.style.borderColor = "var(--accent)")}
                 onBlur={(e) => (e.currentTarget.style.borderColor = "var(--border-light)")}
               />
 
@@ -103,7 +103,7 @@ export default function WaitlistSection() {
             style={{
               marginTop: "20px",
               fontSize: "12px",
-              color: "var(--text-gray-500)",
+              color: "var(--ink-3)",
               fontFamily: "var(--font-mono)",
             }}
           >

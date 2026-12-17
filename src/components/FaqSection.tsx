@@ -1,15 +1,7 @@
 "use client";
 
 import React, { useId, useState } from "react";
-import { Plus, Minus } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FadeInWhenVisible, StaggerContainer, StaggerItem, customEase } from "./MotionWrappers";
-
-const linkStyle: React.CSSProperties = {
-  color: "var(--brand-light)",
-  textDecoration: "underline",
-  textUnderlineOffset: "3px",
-};
+import { Plus } from "lucide-react";
 
 const faqs: { q: string; a: React.ReactNode }[] = [
   {
@@ -18,7 +10,7 @@ const faqs: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "What is the relationship between Flowacord, FlowBiz, and FlowHRMS?",
-    a: "Flowacord is the company. FlowBiz and FlowHRMS are its two products. FlowBiz puts your Tally books on the web and on your phone. FlowHRMS runs attendance, approvals, field visits, tasks and payroll inputs from the phone. You can use either one, or both.",
+    a: "Flowacord is the company. FlowBiz and FlowHRMS are its two products. FlowBiz puts your Tally books on the web and on your phone. FlowHRMS runs attendance, approvals, field visits, tasks and payroll inputs from the phone. You can use either one, or both. We also build custom web software and mobile apps.",
   },
   {
     q: "How does WhatsApp automation work for our business?",
@@ -33,27 +25,27 @@ const faqs: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         FlowHRMS can go live the same day, and you can sign up yourself at{" "}
-        <a href="https://hrms.flowacord.com" target="_blank" rel="noopener noreferrer" style={linkStyle}>
+        <a href="https://hrms.flowacord.com" target="_blank" rel="noopener noreferrer" className="text-link">
           hrms.flowacord.com
         </a>
-        . For FlowBiz, setup depends on how your Tally is installed. We&apos;ll walk you through it on a demo.
+        . For FlowBiz, setup depends on how your Tally is installed. We’ll walk you through it on a demo.
       </>
     ),
   },
   {
-    q: "Can Flowacord accommodate our company's unique workflows?",
-    a: "Yes. We also build custom modules and connectors, for example a discount approval chain, production job cards or branch-wise commission tracking.",
+    q: "Can Flowacord accommodate our company’s unique workflows?",
+    a: "Yes. We add forms, approval steps and reports to our products, and we build complete web software and mobile apps from scratch. Examples are a discount approval chain, production job cards or branch-wise commission tracking.",
   },
   {
     q: "How is our sensitive financial and customer data secured?",
-    a: "Access is role-based: each person sees only the companies and sections you allow. We'll walk you through the rest of the security setup on a demo.",
+    a: "Access is role-based: each person sees only the companies and sections you allow. We’ll walk you through the rest of the security setup on a demo.",
   },
   {
     q: "How do we get started with Flowacord?",
     a: (
       <>
-        <a href="#contact" style={linkStyle}>Book a demo</a> or call{" "}
-        <a href="tel:+918908888880" style={linkStyle}>+91 89088 88880</a>. Both products come with a 30-day free trial.
+        <a href="#contact" className="text-link">Book a demo</a> or call{" "}
+        <a href="tel:+918908888880" className="text-link">+91 89088 88880</a>. Both products come with a 7-day free trial.
       </>
     ),
   },
@@ -64,105 +56,50 @@ export default function FaqSection() {
   const baseId = useId();
 
   return (
-    <section id="faq" style={{ padding: "clamp(72px, 10vw, 100px) 0", borderBottom: "1px solid var(--border-subtle)" }}>
-      <div className="site-wrapper">
-        {/* Header */}
-        <FadeInWhenVisible amount={0.25} style={{ textAlign: "center", marginBottom: "clamp(32px, 5vw, 48px)" }}>
-          <h2 className="section-title section-title-center">
-            Frequently asked questions
-          </h2>
-        </FadeInWhenVisible>
+    <section id="faq" className="section">
+      <div className="site-wrapper split">
+        <div className="split-aside">
+          <h2 className="section-title">Frequently asked questions</h2>
+          <p className="section-subtitle">
+            Not here? Call us on{" "}
+            <a href="tel:+918908888880" className="text-link">
+              +91 89088 88880
+            </a>{" "}
+            or write to{" "}
+            <a href="mailto:info@flowacord.com" className="text-link">
+              info@flowacord.com
+            </a>
+            .
+          </p>
+        </div>
 
-        {/* Accordion */}
-        <StaggerContainer staggerDelay={0.08} amount={0.2} style={{ maxWidth: "840px", margin: "0 auto" }}>
+        <div className="faq">
           {faqs.map((faq, idx) => {
             const isOpen = openIndex === idx;
             const buttonId = `${baseId}-q${idx}`;
             const panelId = `${baseId}-a${idx}`;
             return (
-              <StaggerItem key={faq.q}>
-                <div
-                  style={{
-                    backgroundColor: isOpen ? "rgba(17, 15, 43, 0.7)" : "transparent",
-                    borderRadius: "14px",
-                    border: isOpen ? "1px solid rgba(159, 142, 244, 0.2)" : "1px solid transparent",
-                    borderBottom: isOpen ? "1px solid rgba(159, 142, 244, 0.2)" : "1px solid rgba(159, 142, 244, 0.1)",
-                    padding: "0 clamp(14px, 3vw, 24px)",
-                    marginBottom: "8px",
-                    transition: "background-color 0.25s ease, border-color 0.25s ease",
-                  }}
-                >
-                  <h3 style={{ margin: 0 }}>
-                    <button
-                      type="button"
-                      id={buttonId}
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpenIndex(isOpen ? null : idx)}
-                      style={{
-                        width: "100%",
-                        minHeight: "56px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: "16px",
-                        padding: "18px 0",
-                        textAlign: "left",
-                        color: isOpen ? "#FFFFFF" : "var(--text-gray-100)",
-                        transition: "color 0.2s",
-                        background: "none",
-                        border: "none",
-                        cursor: "pointer",
-                        fontSize: "clamp(16px, 1.4vw, 17px)",
-                        fontWeight: 600,
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      <span style={{ minWidth: 0 }}>{faq.q}</span>
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          color: isOpen ? "var(--brand-light)" : "var(--text-gray-400)",
-                          display: "flex",
-                          flexShrink: 0,
-                        }}
-                      >
-                        {isOpen ? <Minus size={18} /> : <Plus size={18} />}
-                      </span>
-                    </button>
-                  </h3>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        id={panelId}
-                        role="region"
-                        aria-labelledby={buttonId}
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: "auto" }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.35, ease: customEase }}
-                        style={{ overflow: "hidden" }}
-                      >
-                        <p
-                          style={{
-                            paddingBottom: "22px",
-                            fontSize: "15px",
-                            lineHeight: 1.7,
-                            color: "var(--text-gray-300)",
-                            maxWidth: "68ch",
-                          }}
-                        >
-                          {faq.a}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+              <div key={faq.q} className="faq-item" data-open={isOpen || undefined}>
+                <h3>
+                  <button
+                    type="button"
+                    id={buttonId}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  >
+                    {faq.q}
+                    <Plus size={20} strokeWidth={1.5} aria-hidden="true" />
+                  </button>
+                </h3>
+                {/* Always in the page, so search engines can read the closed answers too */}
+                <div id={panelId} role="region" aria-labelledby={buttonId} className="faq-answer" hidden={!isOpen}>
+                  <p>{faq.a}</p>
                 </div>
-              </StaggerItem>
+              </div>
             );
           })}
-        </StaggerContainer>
+        </div>
       </div>
     </section>
   );

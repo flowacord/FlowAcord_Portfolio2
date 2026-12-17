@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, X } from "lucide-react";
+import { customEase } from "./MotionWrappers";
 
 type ToastProps = {
   open: boolean;
@@ -63,11 +64,12 @@ export default function Toast({ open, title, message, onClose, durationMs = 7000
       <AnimatePresence>
         {open && (
           <motion.div
+            className="toast"
             key="toast"
             initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.3, ease: customEase }}
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             style={{
@@ -78,11 +80,11 @@ export default function Toast({ open, title, message, onClose, durationMs = 7000
               alignItems: "flex-start",
               gap: "12px",
               padding: "14px 10px 14px 16px",
-              borderRadius: "14px",
-              backgroundColor: "#151333",
-              border: "1px solid rgba(159, 142, 244, 0.3)",
-              boxShadow: "0 18px 50px rgba(0, 0, 0, 0.55)",
-              color: "var(--text-white)",
+              borderRadius: "var(--radius-box)",
+              backgroundColor: "var(--surface-raised)",
+              border: "1px solid var(--line-strong)",
+              boxShadow: "var(--shadow-float)",
+              color: "var(--ink)",
               fontFamily: "var(--font-sans)",
             }}
           >
@@ -96,15 +98,15 @@ export default function Toast({ open, title, message, onClose, durationMs = 7000
                 borderRadius: "50%",
                 display: "grid",
                 placeItems: "center",
-                backgroundColor: "rgba(0, 255, 136, 0.14)",
-                color: "var(--accent-green)",
+                backgroundColor: "rgba(19, 111, 76, 0.12)",
+                color: "var(--state-good)",
               }}
             >
-              <Check size={15} strokeWidth={3} />
+              <Check size={16} strokeWidth={2} />
             </span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: "15px", fontWeight: 600, lineHeight: 1.4 }}>{title}</p>
-              <p style={{ margin: "2px 0 0", fontSize: "14px", lineHeight: 1.5, color: "var(--text-gray-300)" }}>
+              <p style={{ margin: "2px 0 0", fontSize: "14px", lineHeight: 1.5, color: "var(--ink-2)" }}>
                 {message}
               </p>
             </div>
@@ -114,15 +116,15 @@ export default function Toast({ open, title, message, onClose, durationMs = 7000
               aria-label="Close"
               style={{
                 flexShrink: 0,
-                width: "36px",
-                height: "36px",
-                marginTop: "-5px",
+                width: "44px",
+                height: "44px",
+                marginTop: "-8px",
                 display: "grid",
                 placeItems: "center",
                 border: "none",
                 borderRadius: "8px",
                 background: "transparent",
-                color: "var(--text-gray-300)",
+                color: "var(--ink-2)",
                 cursor: "pointer",
               }}
             >
