@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
+import { customEase } from "./MotionWrappers";
 
 export type ThemedSelectOption<V extends string> = {
   value: V;
@@ -23,8 +24,6 @@ type ThemedSelectProps<V extends string> = {
   /** The look of the closed box, shared with the form's other fields */
   style?: React.CSSProperties;
 };
-
-const FOCUS_RING = "0 0 0 3px rgba(113, 102, 243, 0.28)";
 
 /**
  * A dropdown drawn in the site's colours. A native <select> opens the browser's own white list,
@@ -156,7 +155,7 @@ export default function ThemedSelect<V extends string>({
           gap: "12px",
           textAlign: "left",
           cursor: "pointer",
-          boxShadow: open ? FOCUS_RING : undefined,
+          borderColor: open ? "var(--accent)" : undefined,
         }}
       >
         <span
@@ -165,7 +164,7 @@ export default function ThemedSelect<V extends string>({
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
-            color: selected ? "#fff" : "var(--text-gray-400)",
+            color: selected ? "var(--ink)" : "var(--ink-3)",
           }}
         >
           {selected ? selected.label : placeholder}
@@ -175,7 +174,7 @@ export default function ThemedSelect<V extends string>({
           aria-hidden="true"
           style={{
             flexShrink: 0,
-            color: "var(--brand-light)",
+            color: "var(--accent)",
             transition: "transform 0.2s ease",
             transform: open ? "rotate(180deg)" : "none",
           }}
@@ -192,7 +191,7 @@ export default function ThemedSelect<V extends string>({
             initial={{ opacity: 0, y: reduceMotion ? 0 : -4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reduceMotion ? 0 : -4 }}
-            transition={{ duration: 0.16, ease: "easeOut" }}
+            transition={{ duration: 0.16, ease: customEase }}
             style={{
               position: "absolute",
               top: "calc(100% + 6px)",
@@ -202,10 +201,10 @@ export default function ThemedSelect<V extends string>({
               margin: 0,
               padding: "6px",
               listStyle: "none",
-              backgroundColor: "#110F2B",
-              border: "1px solid rgba(159, 142, 244, 0.28)",
-              borderRadius: "12px",
-              boxShadow: "0 18px 40px rgba(0, 0, 0, 0.55)",
+              backgroundColor: "var(--surface-raised)",
+              border: "1px solid var(--line-strong)",
+              borderRadius: "var(--radius-box)",
+              boxShadow: "var(--shadow-float)",
               fontFamily: "var(--font-sans)",
             }}
           >
@@ -230,7 +229,7 @@ export default function ThemedSelect<V extends string>({
                     padding: "10px 12px",
                     borderRadius: "8px",
                     cursor: "pointer",
-                    backgroundColor: isActive ? "rgba(113, 102, 243, 0.18)" : "transparent",
+                    backgroundColor: isActive ? "var(--fill-message)" : "transparent",
                     transition: "background-color 0.12s ease",
                   }}
                 >
@@ -241,7 +240,7 @@ export default function ThemedSelect<V extends string>({
                         fontSize: "15px",
                         fontWeight: 600,
                         lineHeight: 1.35,
-                        color: "var(--text-white)",
+                        color: "var(--ink)",
                       }}
                     >
                       {option.label}
@@ -253,7 +252,7 @@ export default function ThemedSelect<V extends string>({
                           marginTop: "2px",
                           fontSize: "13px",
                           lineHeight: 1.4,
-                          color: "var(--text-gray-300)",
+                          color: "var(--ink-2)",
                         }}
                       >
                         {option.hint}
@@ -261,7 +260,7 @@ export default function ThemedSelect<V extends string>({
                     )}
                   </span>
                   {isSelected && (
-                    <Check size={16} strokeWidth={2.5} aria-hidden="true" style={{ flexShrink: 0, color: "var(--brand-light)" }} />
+                    <Check size={16} strokeWidth={2.5} aria-hidden="true" style={{ flexShrink: 0, color: "var(--accent)" }} />
                   )}
                 </li>
               );

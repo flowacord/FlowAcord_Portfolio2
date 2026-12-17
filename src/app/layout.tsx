@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Poppins } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./product.css";
+import "./sections.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -10,24 +12,21 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-const poppins = Poppins({
-  weight: ["600"],
-  style: ["italic"],
-  subsets: ["latin"],
-  variable: "--font-poppins-ref",
+  // Only the sections that are off the page use it, so it isn't fetched up front
+  preload: false,
 });
 
 export const metadata: Metadata = {
   title: "Flowacord — Connected Business Technology Platform | ALIGN. ACCELERATE. GROW.",
   description:
-    "Don't replace everything. Connect everything. Flowacord brings people, processes, Tally, data, technology, and AI into unified alignment for growing Indian enterprises.",
+    "Don't replace everything. Connect everything. Flowacord brings people, processes, Tally, data, technology, and AI into unified alignment for growing Indian enterprises, with FlowBiz, FlowHRMS and custom web and mobile software.",
   keywords: [
     "Flowacord",
     "FlowBiz",
     "FlowHRMS",
     "Tally integration",
+    "custom software development",
+    "mobile app development",
     "business automation",
     "Indian enterprise technology",
     "connected business platform",
@@ -47,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${poppins.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable}`}
     >
       <body>{children}</body>
     </html>

@@ -29,10 +29,11 @@ const EMAILJS_READY = Boolean(EMAILJS.publicKey && EMAILJS.serviceId && EMAILJS.
 export const CONTACT_PHONE_DISPLAY = "+91 89088 88880";
 export const CONTACT_PHONE_TEL = "tel:+918908888880";
 
-/** The products a visitor can book a demo of; each hint matches its card at the top of the page. */
+/** What a visitor can ask about: a demo of either product, or software made for them. */
 export const PRODUCT_OPTIONS = [
   { value: "flowbiz", label: "FlowBiz", hint: "Receivables, stock and reports, live from Tally" },
   { value: "flowhrms", label: "FlowHRMS", hint: "Attendance, leave and approvals on mobile" },
+  { value: "custom", label: "Custom software", hint: "Web software or a mobile app made for you" },
 ] as const;
 
 export type ProductValue = (typeof PRODUCT_OPTIONS)[number]["value"];
@@ -45,6 +46,21 @@ export type DemoRequest = {
   /** Empty until the visitor picks one */
   product: ProductValue | "";
 };
+
+/** Sent to the form by links elsewhere on the page, so it opens with the right choice already made. */
+const ASK_EVENT = "flowacord:ask";
+export type Ask = Partial<Pick<DemoRequest, "product" | "company">>;
+
+export function askAbout(ask: Ask): void {
+  window.dispatchEvent(new CustomEvent<Ask>(ASK_EVENT, { detail: ask }));
+}
+
+/** Calls back for every askAbout; returns the function that stops it. */
+export function onAsk(callback: (ask: Ask) => void): () => void {
+  const listener = (e: Event) => callback((e as CustomEvent<Ask>).detail);
+  window.addEventListener(ASK_EVENT, listener);
+  return () => window.removeEventListener(ASK_EVENT, listener);
+}
 
 export type SendResult = { ok: true } | { ok: false; reason: "not_set_up" | "too_soon" | "failed" };
 

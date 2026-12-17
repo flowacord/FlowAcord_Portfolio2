@@ -34,26 +34,29 @@ src/
     layout.tsx     Metadata, fonts, favicon
     page.tsx       The page: sections in order
     globals.css    Brand fonts, theme variables, shared styles
+    sections.css   Styles of the page sections
+    product.css    Styles of the app screens
   components/      One file per page section, plus shared helpers
-public/            Logo artboards, fonts, hero video and image
+public/            Logos, fonts, photos, hero video and image
 ```
 
 ## Page sections
 
 `src/app/page.tsx` renders these components in order:
 
-1. `Hero`: hero and ticker strip
-2. `ProblemSection`: disconnected systems
-3. `ArchitectureSection`: the Flowacord ecosystem
-4. `TallySection`: keep Tally, keep what works
-5. `FlowBizSection`: operations and CRM suite
-6. `FlowHrmsSection`: workforce and payroll suite
-7. `ControlFreaksSection`: owner dashboard and AI intelligence
-8. `AdoptionSection`: practical adoption
-9. `IndustriesSection`: industry solutions
-10. `VisionSection`: vision and brand philosophy
-11. `FaqSection`: frequently asked questions
-12. `WormholeCta`: final call to action
-13. `Footer`
+1. `Hero`: headline, both products on screen, four facts
+2. `ProductsSection`: FlowBiz and FlowHRMS, with trial and Google Play links
+3. `CustomSoftwareSection`: web software and apps made to order; type a business name to see it on the sample screens
+4. `ProblemSection`: today and with Flowacord, side by side
+5. `ArchitectureSection`: how it works with Tally, with `TallyDemo` (an entry to try; sample data, nothing is sent)
+6. `FlowBizSection`: what FlowBiz does
+7. `FlowHrmsSection`: what FlowHRMS does, four screens
+8. `IndustriesSection`: industry solutions
+9. `VisionSection`: vision and brand philosophy
+10. `FaqSection`: frequently asked questions
+11. `WormholeCta`: the demo form
+12. `Footer`
 
-Shared helpers: `ButtonHoverEffect` (global button hover), `MotionWrappers` (fade, stagger, scale and counter animations) and `FlowacordLogo`.
+Behind the white parts of the page, `FlowBackground` draws a slow ribbon of fine lines on one canvas with WebGL.
+
+Shared helpers: `app/` (the phone and computer screens of both apps, built in code), `MotionWrappers` (fade and stagger animations), `ThemedSelect`, `Toast`, `GooglePlayButton` and `FlowacordLogo`.

@@ -62,17 +62,17 @@ export default function PerformanceSection() {
                     fontFamily: "var(--font-mono)",
                     fontSize: "12px",
                     fontWeight: 700,
-                    color: "var(--brand-secondary)",
+                    color: "var(--accent)",
                     paddingTop: "2px",
                   }}
                 >
                   [ {feat.num} ]
                 </div>
                 <div>
-                  <h4 style={{ fontSize: "17px", fontWeight: 700, color: "var(--text-white)", marginBottom: "6px" }}>
+                  <h4 style={{ fontSize: "17px", fontWeight: 700, color: "var(--ink)", marginBottom: "6px" }}>
                     {feat.title}
                   </h4>
-                  <p style={{ fontSize: "14px", lineHeight: "1.6", color: "var(--text-gray-300)" }}>
+                  <p style={{ fontSize: "14px", lineHeight: "1.6", color: "var(--ink-2)" }}>
                     {feat.desc}
                   </p>
                 </div>
@@ -108,7 +108,7 @@ export default function PerformanceSection() {
                     marginLeft: "12px",
                     fontFamily: "var(--font-mono)",
                     fontSize: "11px",
-                    color: "var(--text-gray-400)",
+                    color: "var(--ink-3)",
                   }}
                 >
                   flowacord-cli — benchmark
@@ -118,7 +118,7 @@ export default function PerformanceSection() {
                 style={{
                   fontFamily: "var(--font-mono)",
                   fontSize: "10px",
-                  color: "var(--accent-green)",
+                  color: "var(--state-good)",
                   display: "flex",
                   alignItems: "center",
                   gap: "4px",
@@ -139,18 +139,18 @@ export default function PerformanceSection() {
                 color: "#E5E5E5",
               }}
             >
-              <div style={{ color: "var(--brand-secondary)", marginBottom: "12px" }}>
+              <div style={{ color: "var(--accent)", marginBottom: "12px" }}>
                 $ flowacord bench --model qwen-2.5-coder-7b
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                <span style={{ color: "var(--text-gray-400)" }}>ACTIVE_MODEL:</span>
-                <span style={{ color: "var(--text-white)", fontWeight: 600 }}>Qwen 2.5 Coder 7B (Q4_K_M)</span>
+                <span style={{ color: "var(--ink-3)" }}>ACTIVE_MODEL:</span>
+                <span style={{ color: "var(--ink)", fontWeight: 600 }}>Qwen 2.5 Coder 7B (Q4_K_M)</span>
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                <span style={{ color: "var(--text-gray-400)" }}>INFERENCE_SPEED:</span>
-                <span style={{ color: "var(--accent-green)", fontWeight: 700 }}>84.2 tokens / sec</span>
+                <span style={{ color: "var(--ink-3)" }}>INFERENCE_SPEED:</span>
+                <span style={{ color: "var(--state-good)", fontWeight: 700 }}>84.2 tokens / sec</span>
               </div>
 
               {/* Progress bar visual */}
@@ -168,30 +168,30 @@ export default function PerformanceSection() {
                   style={{
                     width: "82%",
                     height: "100%",
-                    background: "linear-gradient(90deg, var(--brand-primary), var(--brand-secondary))",
+                    background: "linear-gradient(90deg, var(--brand-primary), var(--accent))",
                     borderRadius: "4px",
                   }}
                 />
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                <span style={{ color: "var(--text-gray-400)" }}>FIRST_TOKEN_LATENCY:</span>
-                <span style={{ color: "var(--brand-light)", fontWeight: 600 }}>18.4 ms</span>
+                <span style={{ color: "var(--ink-3)" }}>FIRST_TOKEN_LATENCY:</span>
+                <span style={{ color: "var(--accent)", fontWeight: 600 }}>18.4 ms</span>
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                <span style={{ color: "var(--text-gray-400)" }}>NETWORK_PING:</span>
-                <span style={{ color: "var(--accent-green)", fontWeight: 600 }}>0.0 ms (Air-Gapped)</span>
+                <span style={{ color: "var(--ink-3)" }}>NETWORK_PING:</span>
+                <span style={{ color: "var(--state-good)", fontWeight: 600 }}>0.0 ms (Air-Gapped)</span>
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "6px" }}>
-                <span style={{ color: "var(--text-gray-400)" }}>MEMORY_FOOTPRINT:</span>
-                <span style={{ color: "var(--text-white)" }}>4.8 GB / 16.0 GB Unified RAM</span>
+                <span style={{ color: "var(--ink-3)" }}>MEMORY_FOOTPRINT:</span>
+                <span style={{ color: "var(--ink)" }}>4.8 GB / 16.0 GB Unified RAM</span>
               </div>
 
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "var(--text-gray-400)" }}>TELEMETRY_EGRESS:</span>
-                <span style={{ color: "var(--accent-green)", fontWeight: 600 }}>0 bytes sent</span>
+                <span style={{ color: "var(--ink-3)" }}>TELEMETRY_EGRESS:</span>
+                <span style={{ color: "var(--state-good)", fontWeight: 600 }}>0 bytes sent</span>
               </div>
             </div>
           </div>

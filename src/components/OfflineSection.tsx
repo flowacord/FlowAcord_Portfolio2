@@ -65,7 +65,7 @@ export default function OfflineSection() {
                     y1={y1}
                     x2={x2}
                     y2={y2}
-                    stroke={i % 9 === 0 ? "var(--brand-secondary)" : "#2E2A5C"}
+                    stroke={i % 9 === 0 ? "var(--accent)" : "#2E2A5C"}
                     strokeWidth={i % 9 === 0 ? "2" : "1"}
                   />
                 );
@@ -76,7 +76,7 @@ export default function OfflineSection() {
               <text x="180" y="174" textAnchor="middle" fill="#f5f5f5" fontSize="13" fontWeight="700" fontFamily="var(--font-mono)">
                 OFFLINE
               </text>
-              <text x="180" y="192" textAnchor="middle" fill="var(--accent-green)" fontSize="10" fontFamily="var(--font-mono)">
+              <text x="180" y="192" textAnchor="middle" fill="var(--state-good)" fontSize="10" fontFamily="var(--font-mono)">
                 AIR-GAPPED
               </text>
 
@@ -144,18 +144,18 @@ export default function OfflineSection() {
                   fontFamily: "var(--font-mono)",
                   fontSize: "11px",
                   fontWeight: 600,
-                  color: "var(--brand-secondary)",
+                  color: "var(--accent)",
                   letterSpacing: "0.08em",
                 }}
               >
                 [ {col.tag} ]
               </div>
 
-              <h3 style={{ fontSize: "18px", fontWeight: 700, color: "var(--text-white)" }}>
+              <h3 style={{ fontSize: "18px", fontWeight: 700, color: "var(--ink)" }}>
                 {col.title}
               </h3>
 
-              <p style={{ fontSize: "13px", lineHeight: "1.6", color: "var(--text-gray-300)" }}>
+              <p style={{ fontSize: "13px", lineHeight: "1.6", color: "var(--ink-2)" }}>
                 {col.desc}
               </p>
             </div>
